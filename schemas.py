@@ -11,8 +11,8 @@ Model name is converted to lowercase for the collection name:
 - BlogPost -> "blogs" collection
 """
 
-from pydantic import BaseModel, Field
-from typing import Optional
+from pydantic import BaseModel, Field, EmailStr
+from typing import Optional, Literal
 
 # Example schemas (replace with your own):
 
@@ -41,8 +41,19 @@ class Product(BaseModel):
 # Add your own schemas here:
 # --------------------------------------------------
 
-# Note: The Flames database viewer will automatically:
-# 1. Read these schemas from GET /schema endpoint
-# 2. Use them for document validation when creating/editing
-# 3. Handle all database operations (CRUD) directly
-# 4. You don't need to create any database endpoints!
+class Lead(BaseModel):
+    """
+    Investor leads captured from the landing page
+    Collection name: "lead"
+    """
+    name: str = Field(..., min_length=2, description="Full name")
+    email: EmailStr = Field(..., description="Email address")
+    phone: Optional[str] = Field(None, description="Phone number")
+    investor_type: Literal[
+        'Accredited Investor',
+        'Family Office',
+        'RIA / Advisor',
+        'Institutional',
+        'Other'
+    ] = Field(..., description="Investor profile")
+    message: Optional[str] = Field(None, max_length=1000, description="Optional note or goals")
